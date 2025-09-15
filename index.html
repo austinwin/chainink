@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LifeBite Proxy API Test UI</title>
+    <style>
+        :root {
+            --primary-color: #3d5afe;
+            --secondary-color: #536dfe;
+            --accent-color: #8c9eff;
+            --light-bg: #f5f7ff;
+            --dark-text: #333;
+            --light-text: #fff;
+            --danger-color: #ff5252;
+            --success-color: #69f0ae;
+        }
+        
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: var(--light-bg);
+            color: var(--dark-text);
+            line-height: 1.6;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        h1 {
+            color: var(--primary-color);
+            margin-bottom: 10px;
+        }
+        
+        .tabs {
+            display: flex;
+            margin-bottom: 20px;
+            border-bottom: 2px solid var(--accent-color);
+        }
+        
+        .tab {
+            padding: 10px 20px;
+            cursor: pointer;
+            background-color: #e8eaff;
+            border: none;
+            outline: none;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        
+        .tab.active {
+            background-color: var(--primary-color);
+            color: var(--light-text);
+        }
+        
+        .tab:first-child {
+            border-top-left-radius: 8px;
+        }
+        
+        .tab:last-child {
+            border-top-right-radius: 8px;
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.5s;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+        
+        input, textarea, select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 16px;
+        }
+        
+        textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+        
+        button {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 4px;
+            padding: 12px 24px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        
+        button:hover {
+            background-color: var(--secondary-color);
+        }
+        
+        button:disabled {
+            background-color: #cccccc;
+            cursor: not-allowed;
+        }
+        
+        .status {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 4px;
+            display: none;
+        }
+        
+        .success {
+            background-color: #e8f5e9;
+            color: #2e7d32;
+            border-left: 5px solid var(--success-color);
+        }
+        
+        .error {
+            background-color: #ffebee;
+            color: #c62828;
+            border-left: 5px solid var(--danger-color);
+        }
+        
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,.3);
+            border-radius: 50%;
+            border-top-color: #fff;
+            animation: spin 1s ease-in-out infinite;
+            margin-right: 10px;
+            vertical-align: middle;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        .result-section {
+            margin-top: 30px;
+            padding: 20px;
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        
+        .result-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .result-image {
+            max-width: 100%;
+            border-radius: 4px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+        }
+        
+        .audio-controls {
+            width: 100%;
+            margin-top: 10px;
+        }
+        
+        .advanced-options {
+            background-color: white;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            padding: 15px;
+            margin-top: 15px;
+        }
+        
+        .advanced-toggle {
+            background: none;
+            color: var(--primary-color);
+            border: none;
+            padding: 5px 0;
+            text-decoration: underline;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        
+        .info-box {
+            background-color: #e3f2fd;
+            border-left: 5px solid #2196f3;
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 4px;
+        }
+        
+        .api-key-section {
+            margin-bottom: 20px;
+            padding: 10px;
+            border-radius: 4px;
+            background-color: #fffde7;
+            border: 1px solid #ffecb3;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>LifeBite Proxy API Test UI</h1>
+            <p>Test both image generation and text-to-speech endpoints</p>
+        </header>
+
+        <div class="tabs">
+            <button class="tab active" data-target="image-tab">Image Generation</button>
+            <button class="tab" data-target="tts-tab">Text-to-Speech</button>
+        </div>
+        
+        <div id="image-tab" class="tab-content active">
+            <div class="info-box">
+                Generate an image using Stable Diffusion. Enter a prompt and see the result below.
+            </div>
+            
+            <div class="form-group">
+                <label for="imagePrompt">Image Prompt:</label>
+                <textarea id="imagePrompt" placeholder="Enter a prompt for image generation (e.g., 'a cat sitting on a chair')"></textarea>
+            </div>
+            
+            <button class="advanced-toggle" onclick="toggleAdvanced('image-advanced')">Show Advanced Options</button>
+            
+            <div id="image-advanced" class="advanced-options" style="display: none;">
+                <div class="form-group">
+                    <label for="negativePrompt">Negative Prompt:</label>
+                    <input type="text" id="negativePrompt" placeholder="Elements to avoid in the image">
+                </div>
+                
+                <div class="form-group">
+                    <label for="steps">Steps:</label>
+                    <input type="number" id="steps" placeholder="Default: 25" min="1" max="150">
+                </div>
+                
+                <div class="form-group">
+                    <label for="cfgScale">CFG Scale:</label>
+                    <input type="number" id="cfgScale" placeholder="Default: 7.0" min="1" max="30" step="0.5">
+                </div>
+                
+                <div class="form-group">
+                    <div style="display: flex; gap: 10px;">
+                        <div style="flex: 1;">
+                            <label for="width">Width:</label>
+                            <input type="number" id="width" placeholder="Default: 512" min="64" max="2048" step="64">
+                        </div>
+                        <div style="flex: 1;">
+                            <label for="height">Height:</label>
+                            <input type="number" id="height" placeholder="Default: 512" min="64" max="2048" step="64">
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="seed">Seed:</label>
+                    <input type="number" id="seed" placeholder="Random seed if left empty">
+                </div>
+            </div>
+            
+            <button id="generateImageBtn" onclick="generateImage()">Generate Image</button>
+
+            <div id="imageProgress" style="display:none; margin-top:12px;">
+                <div id="imageProgressText" style="margin-bottom:6px; font-size:14px; color:#555;">Preparing…</div>
+                <progress id="imageProgressBar" value="0" max="100" style="width:100%; height:16px;"></progress>
+            </div>
+
+            <div id="imageStatus" class="status"></div>
+            
+            <div id="imageResult" class="result-section" style="display: none;">
+                <h3>Generated Image:</h3>
+                <div class="result-container">
+                    <img id="resultImage" class="result-image" alt="Generated image will appear here">
+                </div>
+            </div>
+        </div>
+        
+        <div id="tts-tab" class="tab-content">
+            <div class="info-box">
+                Convert text to speech. Type your text and hear it spoken.
+            </div>
+            
+            <div class="form-group">
+                <label for="ttsText">Text to Speak:</label>
+                <textarea id="ttsText" placeholder="Enter text to convert to speech"></textarea>
+            </div>
+            
+            <button class="advanced-toggle" onclick="toggleAdvanced('tts-advanced')">Show Advanced Options</button>
+            
+            <div id="tts-advanced" class="advanced-options" style="display: none;">
+                <div class="form-group">
+                    <label for="voice">Voice:</label>
+                    <input type="text" id="voice" placeholder="Voice name (optional)">
+                </div>
+                
+                <div class="form-group">
+                    <label for="format">Audio Format:</label>
+                    <select id="format">
+                        <option value="mp3">MP3</option>
+                        <option value="wav">WAV</option>
+                        <option value="ogg">OGG</option>
+                        <option value="opus">OPUS</option>
+                        <option value="flac">FLAC</option>
+                        <option value="pcm">PCM</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="speed">Speed (0.5-2.0):</label>
+                    <input type="number" id="speed" placeholder="1.0" min="0.5" max="2.0" step="0.1">
+                </div>
+                
+                <div class="form-group">
+                    <label for="model">Model (Optional):</label>
+                    <input type="text" id="model" placeholder="TTS model name">
+                </div>
+            </div>
+            
+            <button id="generateTtsBtn" onclick="generateTTS()">Generate Speech</button>
+            
+            <div id="ttsStatus" class="status"></div>
+            
+            <div id="ttsResult" class="result-section" style="display: none;">
+                <h3>Generated Audio:</h3>
+                <div class="result-container">
+                    <audio id="resultAudio" controls class="audio-controls">
+                        Your browser does not support the audio element.
+                    </audio>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Tab handling
+        document.querySelectorAll('.tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+                
+                tab.classList.add('active');
+                document.getElementById(tab.dataset.target).classList.add('active');
+            });
+        });
+
+        // Toggle advanced options
+        function toggleAdvanced(id) {
+            const advancedSection = document.getElementById(id);
+            const toggleBtn = document.querySelector(`button[onclick="toggleAdvanced('${id}')"]`);
+            
+            if (advancedSection.style.display === 'none') {
+                advancedSection.style.display = 'block';
+                toggleBtn.textContent = 'Hide Advanced Options';
+            } else {
+                advancedSection.style.display = 'none';
+                toggleBtn.textContent = 'Show Advanced Options';
+            }
+        }
+
+        // Helper functions
+        function showStatus(id, message, type) {
+            const statusElement = document.getElementById(id);
+            statusElement.textContent = message;
+            statusElement.className = 'status ' + type;
+            statusElement.style.display = 'block';
+        }
+        
+        function hideStatus(id) {
+            document.getElementById(id).style.display = 'none';
+        }
+        
+        function getApiKey() {
+            const key = document.getElementById('apiKey').value.trim();
+            return key || 'dev_key'; // Default API key if not provided
+        }
+
+        // Image Generation
+        async function generateImage() {
+            const prompt = document.getElementById('imagePrompt').value.trim();
+            if (!prompt) {
+                showStatus('imageStatus', 'Please enter an image prompt', 'error');
+                return;
+            }
+            
+            // Get form values
+            const negativePrompt = document.getElementById('negativePrompt').value.trim();
+            const steps = document.getElementById('steps').value ? parseInt(document.getElementById('steps').value) : null;
+            const cfgScale = document.getElementById('cfgScale').value ? parseFloat(document.getElementById('cfgScale').value) : null;
+            const width = document.getElementById('width').value ? parseInt(document.getElementById('width').value) : null;
+            const height = document.getElementById('height').value ? parseInt(document.getElementById('height').value) : null;
+            const seed = document.getElementById('seed').value ? parseInt(document.getElementById('seed').value) : null;
+            
+            // Create payload
+            const payload = { prompt };
+            if (negativePrompt) payload.negative_prompt = negativePrompt;
+            if (steps) payload.steps = steps;
+            if (cfgScale) payload.cfg_scale = cfgScale;
+            if (width) payload.width = width;
+            if (height) payload.height = height;
+            if (seed) payload.seed = seed;
+            
+            // Update UI
+            const btn = document.getElementById('generateImageBtn');
+            const originalText = btn.textContent;
+            btn.disabled = true;
+            btn.innerHTML = '<span class="loading"></span> Generating...';
+            hideStatus('imageStatus');
+            document.getElementById('imageResult').style.display = 'none';
+            const progWrap = document.getElementById('imageProgress');
+            const progBar = document.getElementById('imageProgressBar');
+            const progText = document.getElementById('imageProgressText');
+            progWrap.style.display = 'block';
+            progBar.value = 0;
+            progBar.max = 100;
+            progText.textContent = 'Submitting request…';
+
+            try {
+                // Use the new API endpoint implemented in lifebite.server/api/images.js
+                const response = await fetch('https://lifebite.vercel.app/api/images', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(payload)
+                });
+                
+                const ct = (response.headers.get('content-type') || '').toLowerCase();
+                if (!response.ok) {
+                    const errorText = await response.text();
+                    throw new Error(`API Error (${response.status}): ${errorText}`);
+                }
+
+                // If server returns JSON, show as error/info; otherwise stream image bytes
+                if (ct.includes('application/json')) {
+                    const text = await response.text();
+                    throw new Error(text || 'Unexpected JSON response');
+                }
+
+                const contentLength = parseInt(response.headers.get('content-length') || '0', 10);
+                const reader = response.body && response.body.getReader ? response.body.getReader() : null;
+
+                if (!reader) {
+                    // Fallback: just blob() without progress
+                    const blob = await response.blob();
+                    const imageUrl = URL.createObjectURL(blob);
+                    document.getElementById('resultImage').src = imageUrl;
+                    document.getElementById('imageResult').style.display = 'block';
+                    showStatus('imageStatus', 'Image generated successfully!', 'success');
+                } else {
+                    const chunks = [];
+                    let received = 0;
+                    let lastUpdate = 0;
+                    progText.textContent = contentLength ? 'Downloading image…' : 'Downloading image (size unknown)…';
+
+                    while (true) {
+                        const { done, value } = await reader.read();
+                        if (done) break;
+                        chunks.push(value);
+                        received += value.byteLength;
+
+                        // Throttle DOM updates a bit
+                        const now = Date.now();
+                        if (now - lastUpdate > 80) {
+                            if (contentLength > 0) {
+                                const pct = Math.round((received / contentLength) * 100);
+                                progBar.value = Math.min(100, Math.max(0, pct));
+                                progText.textContent = `Downloading image… ${pct}%`;
+                            } else {
+                                // Indeterminate; animate via value bounce
+                                progBar.value = (progBar.value + 5) % 100;
+                                const kb = Math.round(received / 1024);
+                                progText.textContent = `Downloading image… ${kb} KB`;
+                            }
+                            lastUpdate = now;
+                        }
+                    }
+
+                    // Combine chunks into a Blob
+                    const size = chunks.reduce((s, c) => s + c.byteLength, 0);
+                    const buffer = new Uint8Array(size);
+                    let offset = 0;
+                    for (const c of chunks) { buffer.set(c, offset); offset += c.byteLength; }
+                    const blob = new Blob([buffer], { type: ct || 'image/png' });
+
+                    // Show image
+                    const imageUrl = URL.createObjectURL(blob);
+                    document.getElementById('resultImage').src = imageUrl;
+                    document.getElementById('imageResult').style.display = 'block';
+                    progBar.value = 100;
+                    progText.textContent = 'Complete';
+                    showStatus('imageStatus', 'Image generated successfully!', 'success');
+                }
+                
+            } catch (error) {
+                console.error('Error generating image:', error);
+                showStatus('imageStatus', `Error: ${error.message}`, 'error');
+            } finally {
+                btn.disabled = false;
+                btn.textContent = originalText;
+                progWrap.style.display = 'none';
+            }
+        }
+
+        // Text-to-Speech
+        async function generateTTS() {
+            const text = document.getElementById('ttsText').value.trim();
+            if (!text) {
+                showStatus('ttsStatus', 'Please enter text to convert to speech', 'error');
+                return;
+            }
+            
+            // Get form values
+            const voice = document.getElementById('voice').value.trim();
+            const format = document.getElementById('format').value;
+            const speed = document.getElementById('speed').value ? parseFloat(document.getElementById('speed').value) : null;
+            const model = document.getElementById('model').value.trim();
+            
+            // Create payload
+            const payload = { input: text };
+            if (voice) payload.voice = voice;
+            if (format) payload.response_format = format;
+            if (speed) payload.speed = speed;
+            if (model) payload.model = model;
+            
+            // Update UI
+            const btn = document.getElementById('generateTtsBtn');
+            const originalText = btn.textContent;
+            btn.disabled = true;
+            btn.innerHTML = '<span class="loading"></span> Generating...';
+            hideStatus('ttsStatus');
+            document.getElementById('ttsResult').style.display = 'none';
+
+            try {
+                const response = await fetch('https://lifebite.vercel.app/v1/audio/speech', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${getApiKey()}`
+                    },
+                    body: JSON.stringify(payload)
+                });
+                
+                if (!response.ok) {
+                    const errorText = await response.text();
+                    throw new Error(`API Error (${response.status}): ${errorText}`);
+                }
+                
+                // Handle successful response
+                const blob = await response.blob();
+                const audioUrl = URL.createObjectURL(blob);
+                const audioElement = document.getElementById('resultAudio');
+                audioElement.src = audioUrl;
+                document.getElementById('ttsResult').style.display = 'block';
+                showStatus('ttsStatus', 'Speech generated successfully!', 'success');
+                
+            } catch (error) {
+                console.error('Error generating speech:', error);
+                showStatus('ttsStatus', `Error: ${error.message}`, 'error');
+            } finally {
+                btn.disabled = false;
+                btn.textContent = originalText;
+            }
+        }
+    </script>
+</body>
+</html>
